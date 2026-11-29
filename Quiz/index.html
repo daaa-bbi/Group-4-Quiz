@@ -249,6 +249,27 @@ ol.lbl{list-style:none;margin:0;padding:8px 0 0;display:grid;gap:8px}
 .cell.fd input{background:rgba(123,216,143,.4);border-color:#7bd88f}
 .cell input[readonly]{cursor:default;pointer-events:none;-webkit-user-select:none;user-select:none}
 .clues button.ok{opacity:.5}.clues button.ok b{color:#7bd88f}
+/* ---------- Answer summary (confirm screen) ---------- */
+.sumb{margin:0 0 12px;padding:10px 12px;border-radius:12px;font-size:14.5px;line-height:1.45;color:var(--ink);border:1px solid rgba(232,193,63,.25);background:rgba(232,193,63,.07)}
+.sumb:empty{display:none}
+.sumb.ok{border-color:rgba(123,216,143,.35);background:rgba(123,216,143,.08)}
+.sumb.none{border-color:rgba(255,138,128,.4);background:rgba(255,138,128,.07)}
+.sum{display:grid;gap:10px;margin:0 0 18px}
+.sp{background:var(--field);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.sph{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sph b{font-weight:800;font-size:14.5px}
+.spc{font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;background:rgba(232,193,63,.14);color:var(--y);font-variant-numeric:tabular-nums}
+.spc.full{background:rgba(123,216,143,.14);color:#7bd88f}
+.spc.zero{background:rgba(255,138,128,.14);color:var(--err)}
+.b.spr{margin-left:auto;padding:6px 14px;font-size:13px}
+.spl{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.spl li{display:flex;gap:10px;align-items:baseline;min-width:0;font-size:14px}
+.spl li i{flex:none;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:800;background:rgba(255,255,255,.08);color:var(--mute)}
+.spl li span{min-width:0;overflow-wrap:anywhere;font-weight:600}
+.spl li.no span{color:var(--mute);font-style:italic;font-weight:400}
+.spw{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.spw span{font-size:12px;font-weight:700;padding:3px 9px;border-radius:8px;border:1px solid var(--line);color:var(--mute)}
+.spw span.y{background:rgba(123,216,143,.14);border-color:rgba(123,216,143,.4);color:#7bd88f}
 /* ---------- Motion ---------- */
 @property --rp{syntax:'<number>';inherits:false;initial-value:0}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
@@ -452,7 +473,7 @@ ul.rules li{transition:border-color .2s ease,transform .2s ease}ul.rules li:hove
 </section>
 
 <section id="s-confirm" hidden>
-  <div class="node warn"><div class="nh"><span class="port"></span><h2>Submit your answers?</h2></div><p>This can’t be undone. You won’t be able to change any answer or take the test again.</p><div class="actions"><button class="b alt" data-back="p3">Back</button><button class="b" id="sub">Submit answers</button></div></div>
+  <div class="node warn"><div class="nh"><span class="port"></span><h2>Submit your answers?</h2></div><p>This can’t be undone. You won’t be able to change any answer or take the test again.</p><div class="sumb" id="sumb" role="status"></div><div class="sum" id="sum"></div><div class="actions"><button class="b alt" data-back="p3">Back</button><button class="b" id="sub">Submit answers</button></div></div>
 </section>
 
 <section id="s-res" hidden>
@@ -511,7 +532,7 @@ const ORD=['start','p1','p2','p3','confirm','res'];
 const reduce=()=>!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 const lite=()=>!!(window.matchMedia&&matchMedia('(max-width:760px),(hover:none) and (pointer:coarse)').matches);
 const show=id=>{const pv=ORD.indexOf(document.body.dataset.s||'start');document.body.dataset.dir=ORD.indexOf(id)<pv?'back':'fwd';document.body.dataset.s=id;document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=='s-'+id);const n=ORD.indexOf(id);
- document.querySelectorAll('.step').forEach(e=>{const i=ORD.indexOf(e.dataset.s);e.classList.toggle('on',i===n);e.classList.toggle('done',i<n)});$('.steps').style.setProperty('--p',Math.min(n,4)*25);if(window.updCount)updCount();window.scrollTo(0,0);if(st.name&&!st.res&&id!=='start'&&id!=='res'){st.step=id;store()}
+ document.querySelectorAll('.step').forEach(e=>{const i=ORD.indexOf(e.dataset.s);e.classList.toggle('on',i===n);e.classList.toggle('done',i<n)});$('.steps').style.setProperty('--p',Math.min(n,4)*25);if(window.updCount)updCount();if(id==='confirm'&&window.renderSum)renderSum();window.scrollTo(0,0);if(st.name&&!st.res&&id!=='start'&&id!=='res'){st.step=id;store()}
  const who=$('#who');if(who){who.hidden=!(st.name&&!st.res&&id!=='start'&&id!=='res');const nm=st.name||'',pp=nm.split(',');$('#whoN').textContent=nm;$('#whoN').title=nm;$('#whoId').textContent=st.id?'ID '+st.id:'';$('#av').textContent=(((pp[1]||'').trim()[0]||'')+((pp[0]||'').trim()[0]||'')).toUpperCase()}
  if(window.cfAbort)cfAbort(false);if(window.fitP3)fitP3();if(window.tickNow)tickNow()};
 show('start');
@@ -718,6 +739,32 @@ const tick=window.tickNow=()=>{if(document.body.dataset.s==='start')renderWin();
  if(WIN&&WIN.state!=='always'&&inExam()&&!autoDone&&nowS()>=WIN.closesAt){autoDone=true;window.autoNote=true;$('#sub').onclick()}};
 const syncWin=()=>call({action:'window'}).then(r=>{if(r&&r.ok&&r.state){WIN=r;OFF=r.now-Date.now()}tick()}).catch(()=>{});
 setInterval(tick,1000);setInterval(syncWin,30000);syncWin();
+
+/* Answer summary on the confirm screen: what was filled in, what is still empty, and a Review button per part */
+window.renderSum=()=>{
+ if(window.cleanGrid)cleanGrid();
+ const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+ const val=q=>[...document.querySelectorAll(q)].map(x=>x.value.trim());
+ const a1=val('#l1 input'),a2=val('#l2 input');
+ const found=W.filter(solvedOf).map(w=>cellsOf(w).map(([r,c])=>inp(r,c).value).join('').toUpperCase());
+ const box=$('#sum');box.textContent='';let left=0;
+ const part=(go,title,done,max,body)=>{
+  left+=max-done;
+  const p=mk('div','sp'),hd=mk('div','sph');
+  hd.append(mk('b','',title),mk('span','spc'+(done===max?' full':done===0?' zero':''),done+' / '+max));
+  const rv=mk('button','b alt spr','Review');rv.type='button';rv.dataset.go=go;rv.setAttribute('aria-label','Review '+title);
+  hd.append(rv);p.append(hd,body);box.append(p)};
+ const list=a=>{const ul=mk('ul','spl');a.forEach((v,i)=>{const li=mk('li',v?'':'no');li.append(mk('i','',i+1),mk('span','',v||'No answer'));ul.append(li)});return ul};
+ part('p1','Part 1: Scrambled words',a1.filter(Boolean).length,a1.length,list(a1));
+ part('p2','Part 2: Identification',a2.filter(Boolean).length,a2.length,list(a2));
+ const b3=mk('div','spw');
+ if(found.length)found.forEach(w=>b3.append(mk('span','y',w)));else b3.append(mk('span','','No words found yet'));
+ part('p3','Part 3: Crossword',found.length,W.length,b3);
+ const total=a1.length+a2.length+W.length,got=total-left,bn=$('#sumb');
+ bn.className='sumb'+(got===0?' none':left===0?' ok':'');
+ bn.textContent=got===0?'You haven’t answered anything yet. If you submit now, your score will be 0.':left===0?'Everything is filled in. You’re ready to submit.':left+' of '+total+' items are still unanswered. Tap Review to go back and finish them, or submit as is.';
+ const sub=$('#sub');sub.textContent=left?'Submit anyway':'Submit answers';sub.classList.toggle('danger',got===0)};
+$('#sum').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)show(b.dataset.go)});
 
 /* Restore saved progress after a refresh */
 if(st.name){
