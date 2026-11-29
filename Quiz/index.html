@@ -270,6 +270,24 @@ ol.lbl{list-style:none;margin:0;padding:8px 0 0;display:grid;gap:8px}
 .spw{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .spw span{font-size:12px;font-weight:700;padding:3px 9px;border-radius:8px;border:1px solid var(--line);color:var(--mute)}
 .spw span.y{background:rgba(123,216,143,.14);border-color:rgba(123,216,143,.4);color:#7bd88f}
+/* Confirm screen on PC / laptop: one compact row per part so the whole screen fits without scrolling */
+@media (min-width:900px){
+ body[data-s="confirm"] main{padding-bottom:16px}
+ .warn p{margin:4px 0 clamp(8px,1.4vh,14px)}
+ .sumb{margin-bottom:clamp(8px,1.4vh,12px);padding:clamp(6px,1vh,10px) 12px}
+ .sum{gap:clamp(6px,1.1vh,10px);margin-bottom:clamp(10px,1.8vh,18px)}
+ .sp{display:grid;grid-template-columns:200px minmax(0,1fr);gap:0 18px;align-items:center;padding:clamp(7px,1.2vh,12px) 14px}
+ .sph{flex-wrap:wrap;align-content:center;gap:6px 8px}
+ .sph b{flex:0 0 100%}
+ .b.spr{margin-left:0;padding:4px 12px}
+ .spl{margin:0;display:flex;flex-wrap:wrap;gap:4px 18px}
+ .spw{margin:0}
+}
+@media (min-width:900px) and (max-height:700px){
+ .spl li{font-size:12.5px}.spl li i{width:20px;height:20px;font-size:11px}
+ .spw span{font-size:11.5px;padding:2px 8px}
+ .sumb{font-size:13.5px}
+}
 /* ---------- Motion ---------- */
 @property --rp{syntax:'<number>';inherits:false;initial-value:0}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
